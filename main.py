@@ -88,12 +88,16 @@ def main():
     if len(sys.argv) >= 3:
         in_path, out_path = sys.argv[1], sys.argv[2]
     else:
-        names = sorted(os.listdir("/input"))
+        # The grader mounts the case at /input in a container; on the
+        # process driver the same mount is exposed through env vars.
+        in_dir = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+        out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+        names = sorted(os.listdir(in_dir))
         in_name = names[0]
-        in_path = os.path.join("/input", in_name)
+        in_path = os.path.join(in_dir, in_name)
         stem = in_name[:-3] if in_name.endswith(".in") else in_name
-        out_path = os.path.join("/output", stem + ".out")
-        os.makedirs("/output", exist_ok=True)
+        out_path = os.path.join(out_dir, stem + ".out")
+        os.makedirs(out_dir, exist_ok=True)
     with open(in_path, "rb") as f:
         data = f.read()
     result = solve_bytes(data)
